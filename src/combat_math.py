@@ -3,7 +3,7 @@ import math
 from wizwalker import Client
 from wizwalker.combat import CombatMember
 from wizwalker.memory.memory_objects.spell_effect import DynamicSpellEffect, SpellEffects, SpellEffect
-from src.combat_objects import get_total_effects, id_to_member, school_list_ids, opposite_school_ids
+from src.combat_objects import get_total_effects, id_to_member, school_list_ids
 from src.combat_utils import add_universal_stat
 from dataclasses import dataclass
 

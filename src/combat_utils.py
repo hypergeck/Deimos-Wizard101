@@ -56,7 +56,7 @@ def to_percent(input_stats: List[float]) -> List[float]:
     return readable_stats
 
 
-def to_relevant_stats(input_stats: List[float], blacklist: List[str] = [10, 12, 13, 14, 15]) -> Dict[int, float]:
+def to_relevant_stats(input_stats: List[float], blacklist: Tuple[int, ...] = (10, 12, 13, 14, 15)) -> Dict[int, float]:
     # Gets rid of the irrelevant stats (Cantrips, Gardening, etc) from a stats list. Outputs a dict with the ID of each school as the key.
     output_stats: Dict[int, float] = {}
 
@@ -66,7 +66,7 @@ def to_relevant_stats(input_stats: List[float], blacklist: List[str] = [10, 12, 
             output_stats[index_id] = stat
 
 
-def to_relevant_str_stats(input_stats: List[float], blacklist: List[str] = [10, 12, 13, 14, 15]) -> Dict[str, float]:
+def to_relevant_str_stats(input_stats: List[float], blacklist: Tuple[int, ...] = (10, 12, 13, 14, 15)) -> Dict[str, float]:
     # Gets rid of the irrelevant stats (Cantrips, Gardening, etc) from a stats list. Outputs a dict with the ID of each school as the key.
     output_stats: Dict[int, float] = {}
 

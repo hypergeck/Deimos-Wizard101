@@ -4,31 +4,24 @@ import logging
 import time
 import traceback
 import requests
-import re
-import os
 
 import wizwalker.errors
-from wizwalker import Client, Keycode, XYZ, Primitive, kernel32
-from wizwalker.memory.memory_objects.character_registry import DynamicMemoryObject
+from wizwalker import Client, Keycode, XYZ, kernel32
 from wizwalker.utils import get_all_wizard_handles, override_wiz_install_location, get_pid_from_handle
 from wizwalker.extensions.scripting.utils import _maybe_get_named_window, _cycle_to_online_friends, _click_on_friend, _teleport_to_friend, _friend_list_entry
 from wizwalker.extensions.wizsprinter.wiz_navigator import toZone
-from wizwalker.memory import ObjectType, Window, WindowFlags
-from wizwalker.combat import CombatMember
+from wizwalker.memory import Window, WindowFlags
 from loguru import logger
 
 from src.dance_game_hook import attempt_deactivate_dance_hook
 from src.paths import *
 from src.sprinty_client import SprintyClient
 import typing
-from typing import List, Optional, Coroutine, Union, get_type_hints, Any, Iterable
+from typing import List, Optional, Coroutine, Union, Any, Iterable
 from enum import Enum
 
-import os
-import yaml
 
 import inspect
-import ast
 
 # from src.teleport_math import calc_Distance
 
@@ -61,7 +54,7 @@ async def get_window_from_path(root_window: Window, name_path: list[str]) -> Win
         for child in await window.children():
             if await child.name() == path[0]:
                 found_window = await _recurse_follow_path(child, path[1:])
-                if not found_window is False:
+                if found_window is not False:
                     return found_window
 
         return False
@@ -74,7 +67,7 @@ async def is_visible_by_path(client: Client, path: list[str]):
     # checks visibility of a window from the path
     root = client.root_window
     windows = await get_window_from_path(root, path)
-    if windows == False:
+    if not windows:
         return False
     elif await windows.is_visible():
         return True
@@ -244,7 +237,7 @@ async def generate_tfc(client: Client):
         try:
             tfc_window = await get_window_from_path(client.root_window, true_friend_code_text_path)
             tfc = await tfc_window.maybe_text()
-        except:
+        except Exception:
             print(traceback.print_exc())
             tfc = None
 
@@ -481,7 +474,7 @@ async def buy_potions(client: Client, recall: bool = True, original_zone=None):
                     await click_window_by_path(client, potion_usage_path, True)
                     await asyncio.sleep(3.0)
 
-    except:
+    except Exception:
         print(traceback.print_exc())
         raise KeyboardInterrupt
 
@@ -831,7 +824,7 @@ async def get_popup_title(client: Client) -> str:
         try:
             popup_str = popup_str.replace('<center>', '')
             popup_str = popup_str.replace('</center>', '')
-        except:
+        except Exception:
             await asyncio.sleep(0.1)
 
         return popup_str
@@ -1176,7 +1169,7 @@ async def get_friend_popup_wizard_name(client: Client):
     if len(option_window) > 0:
         try:
             assert len(option_window) == 1, str(option_window)
-        except:
+        except Exception:
             await asyncio.sleep(.1)
 
         wizard_name = await option_window[0].maybe_text()
@@ -1283,7 +1276,7 @@ def read_webpage(url) -> Union[List, None]:
         page_text = response.text
         line_list = page_text.splitlines()
 
-    except:
+    except Exception:
         return []
 
     else:
@@ -1314,8 +1307,10 @@ def required_params(signature: inspect.Signature) -> int:
     return req_params
 
 
-async def conditional_await(func, args: dict = {}) -> Any:
+async def conditional_await(func, args: dict = None) -> Any:
     '''Awaits any function that returns something if async, runs normally if sync.'''
+    if args is None:
+        args = {}
     if inspect.iscoroutinefunction(func):
         return await func(**args)
 
@@ -1330,10 +1325,12 @@ async def class_snapshot(
     recurse: bool = True, 
     current_depth: int = 0, 
     max_depth: int = 25, 
-    types_blacklist: tuple = (inspect._empty, Window, wizwalker.memory.DynamicWindow), 
-    edge_cases: dict = {}
+    types_blacklist: tuple = (inspect._empty, Window, wizwalker.memory.DynamicWindow),
+    edge_cases: dict = None
 ) -> dict:
     '''Recursively calls every function in a class, async or not. Assembles a dict containing the outputs for these, referenced by function name. Only does functions that have no arguments.'''
+    if edge_cases is None:
+        edge_cases = {}
     snapshot_data = {}
 
     # Limit recursion depth to prevent stack overflow
@@ -1424,7 +1421,7 @@ async def class_snapshot(
     return snapshot_data
 
 
-async def class_snapshot_iterable(instances: Iterable, recurse: bool = True, current_depth: int = 0, max_depth: int = 25, types_blacklist = (inspect._empty, Window, wizwalker.memory.DynamicWindow), edge_cases: dict = {}):
+async def class_snapshot_iterable(instances: Iterable, recurse: bool = True, current_depth: int = 0, max_depth: int = 25, types_blacklist = (inspect._empty, Window, wizwalker.memory.DynamicWindow), edge_cases: dict = None):
     snapshots = []
     for inst in instances:
         snapshots.append(await class_snapshot(inst, recurse, current_depth, max_depth, types_blacklist, edge_cases))

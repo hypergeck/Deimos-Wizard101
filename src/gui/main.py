@@ -1,6 +1,5 @@
 import os
 import queue
-import re
 import sys
 import time
 
@@ -12,12 +11,12 @@ from PyQt6.QtWidgets import (
     QLabel, QPushButton, QCheckBox, QLineEdit, QTextEdit,
     QPlainTextEdit, QComboBox, QFrame, QDialog,
 )
-from PyQt6.QtCore import QTimer, Qt, QSize
+from PyQt6.QtCore import QTimer, Qt
 from PyQt6.QtGui import QPixmap, QIcon, QFont, QPainter
 from PyQt6.QtSvg import QSvgRenderer
 
 from src.lang import load_lang
-from src.gui.commands import GUICommand, GUICommandType, GUIKeys, _format_binding
+from src.gui.commands import GUICommand, GUICommandType, GUIKeys
 from src.gui.widgets import AnimatedTabWidget, ConsoleTextEdit, PyQtSink, HighlightOverlay
 from src.gui.helpers import (
     resource_path, centered_label, copy_icon_btn, copy_callback, build_shared_svgs,
@@ -78,7 +77,8 @@ def manage_gui(send_queue: queue.Queue, recv_queue: queue.Queue, theme_dict, too
 
     # Enable Windows 11 rounded corners on frameless window
     try:
-        import ctypes, ctypes.wintypes
+        import ctypes
+        import ctypes.wintypes
         _hwnd = ctypes.wintypes.HWND(int(window.winId()))
         DWMWA_WINDOW_CORNER_PREFERENCE = 33
         DWMWCP_ROUND = ctypes.c_int(2)

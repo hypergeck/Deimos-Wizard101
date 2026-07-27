@@ -2,17 +2,16 @@ import asyncio
 import re
 from asyncio import Task as AsyncTask, TaskGroup
 
-from wizwalker import AddressOutOfRange, Client, XYZ, Keycode, MemoryReadError, Primitive
-from wizwalker.memory import DynamicClientObject
-from wizwalker.memory.memory_objects.quest_data import QuestData, GoalData
+from wizwalker import Client, XYZ, Keycode, MemoryReadError
+from wizwalker.memory.memory_objects.quest_data import QuestData
 from wizwalker.extensions.wizsprinter import SprintyClient
-from wizwalker.extensions.wizsprinter.wiz_sprinter import Coroutine, upgrade_clients
+from wizwalker.extensions.wizsprinter.wiz_sprinter import upgrade_clients
 from wizwalker.extensions.wizsprinter.wiz_navigator import toZone
 from wizwalker.extensions.scripting.deck_builder import DeckBuilder
 from src.teleport_math import navmap_tp, calc_Distance
 from src.deck_encoder import DeckEncoderDecoder
 
-from wizwalker.extensions.scripting.utils import _maybe_get_named_window, _cycle_to_online_friends, _click_on_friend, _friend_list_entry
+from wizwalker.extensions.scripting.utils import _maybe_get_named_window, _cycle_to_online_friends, _click_on_friend
 from src.utils import _cycle_friends_list
 
 from .tokenizer import *
@@ -584,7 +583,7 @@ class VM:
                     return True
             case ExprKind.items_dropped:
                 item_name = await self._extract_data_info(expression.command.data[1])
-                assert type(item_name) == str
+                assert type(item_name) is str
                 
                 if selector.any_player:
                     self._any_player_client = []
@@ -628,7 +627,7 @@ class VM:
                             path = await self.eval(path)
                         root = client.root_window
                         window = await get_window_from_path(root, path)
-                        if window != False and await window.is_control_grayed():
+                        if window and await window.is_control_grayed():
                             self._any_player_client.append(client)
                             found_any = True
                     return found_any
@@ -638,7 +637,7 @@ class VM:
                             path = await self.eval(path)
                         root = client.root_window
                         window = await get_window_from_path(root, path)
-                        if window == False:
+                        if not window:
                             return False
                         elif not await window.is_control_grayed():
                             return False
@@ -765,7 +764,7 @@ class VM:
                 return expected_count == len(self._clients)
             case ExprKind.tracking_quest:
                 expected_text = await self._extract_data_info(expression.command.data[1])
-                assert type(expected_text) == str
+                assert type(expected_text) is str
                 if selector.any_player:
                     self._any_player_client = []
                     found_any = False
@@ -783,7 +782,7 @@ class VM:
                     return True
             case ExprKind.tracking_goal:
                 expected_text = await self._extract_data_info(expression.command.data[1])
-                assert type(expected_text) == str
+                assert type(expected_text) is str
                 if selector.any_player:
                     self._any_player_client = []
                     found_any = False
@@ -829,7 +828,7 @@ class VM:
                     return True
             case ExprKind.has_quest:
                 expected_text = await self._extract_data_info(expression.command.data[1])
-                assert type(expected_text) == str
+                assert type(expected_text) is str
                 if selector.any_player:
                     self._any_player_client = []
                     found_any = False
@@ -1073,7 +1072,7 @@ class VM:
                     return True
             case ReadVarExpr():
                 loc = await self.eval(expression.loc)
-                assert(loc != None and type(loc) == int)
+                assert(loc is not None and type(loc) is int)
                 test = self.current_task.stack[loc]
                 return test
             case StackLocExpression():
@@ -1148,7 +1147,7 @@ class VM:
                 return await client.stats.base_gold_pouch()
             case EvalKind.windowtext:
                 path = eval.args[0]
-                assert(type(path) == list)
+                assert(type(path) is list)
                 try:
                     window = await get_window_from_path(client.root_window, path)
                     if window:
@@ -1171,7 +1170,7 @@ class VM:
                     return ""
             case EvalKind.windownum:
                 path = eval.args[0]
-                assert(type(path) == list)
+                assert(type(path) is list)
                 try:
                     window = await get_window_from_path(client.root_window, path)
                     if window:
@@ -1241,7 +1240,7 @@ class VM:
 
     async def exec_deimos_call(self, instruction: Instruction):
         assert instruction.kind == InstructionKind.deimos_call
-        assert type(instruction.data) == list
+        assert type(instruction.data) is list
 
         selector: PlayerSelector = instruction.data[0]
         if selector.any_player and self._any_player_client:
@@ -1328,8 +1327,8 @@ class VM:
                 logger.debug("All clients have finished pet dance game")
             case "teleport":
                 args = instruction.data[2]
-                assert type(args) == list
-                assert type(args[0]) == TeleportKind
+                assert type(args) is list
+                assert type(args[0]) is TeleportKind
                 async with asyncio.TaskGroup() as tg:
                     match args[0]:
                         case TeleportKind.position:
@@ -1421,7 +1420,7 @@ class VM:
                             raise VMError(f"Unimplemented teleport kind: {instruction}")
             case "goto":
                 args = instruction.data[2]
-                assert type(args) == list
+                assert type(args) is list
                 async with asyncio.TaskGroup() as tg:
                     for client in clients:
                         pos = await eval_arg(args[0], client)
@@ -1429,7 +1428,7 @@ class VM:
             case "waitfor":
                 args = instruction.data[2]
                 completion: bool = args[-1]
-                assert type(completion) == bool
+                assert type(completion) is bool
 
                 async def waitfor_coro(coro, invert: bool, interval=0.25):
                     while not (invert ^ await coro()):
@@ -1448,7 +1447,7 @@ class VM:
                     method = method_map[args[0]]
                     async with asyncio.TaskGroup() as tg:
                         for client in clients:
-                            async def proxy(): # type: ignore
+                            async def proxy(client=client): # type: ignore
                                 return await method(client)
                             tg.create_task(waitfor_impl(proxy))
                 else:
@@ -1462,14 +1461,14 @@ class VM:
                                 async with asyncio.TaskGroup() as tg:
                                     for client in clients:
                                         starting_zone = await client.zone_name()
-                                        async def proxy():
+                                        async def proxy(client=client, starting_zone=starting_zone):
                                             return starting_zone != (await client.zone_name())
                                         tg.create_task(waitfor_coro(proxy, False))
                         case WaitforKind.window:
                             window_path = await eval_arg(args[1], clients[0] if clients else None)
                             async with asyncio.TaskGroup() as tg:
                                 for client in clients:
-                                    async def proxy():
+                                    async def proxy(client=client):
                                         return await is_visible_by_path(client, window_path)
                                     tg.create_task(waitfor_impl(proxy))
                         case _:
@@ -1657,7 +1656,7 @@ class VM:
                 self.kill()
                 logger.debug("Bot Killed")
             case InstructionKind.sleep:
-                assert instruction.data != None
+                assert instruction.data is not None
                 time = await self.eval(instruction.data)
 
                 if isinstance(time, (int, str)):
@@ -1666,10 +1665,10 @@ class VM:
                 await asyncio.sleep(time)
                 self.current_task.ip += 1
             case InstructionKind.jump:
-                assert type(instruction.data) == int
+                assert type(instruction.data) is int
                 self.current_task.ip += instruction.data
             case InstructionKind.jump_if:
-                assert type(instruction.data) == list
+                assert type(instruction.data) is list
                 try:
                     condition_met = await self.eval(instruction.data[0])
                     if condition_met:
@@ -1683,7 +1682,7 @@ class VM:
                         self.current_task.ip += 1  # Just move to the next instruction
 
             case InstructionKind.jump_ifn:
-                assert type(instruction.data) == list
+                assert type(instruction.data) is list
                 try:
                     condition_met = await self.eval(instruction.data[0])
                     if condition_met:
@@ -1693,13 +1692,13 @@ class VM:
                 except VMError:
                     self.current_task.ip += 1  # Move to the next instruction (skip the loop body)
             case InstructionKind.call:
-                assert(type(instruction.data) == int)
+                assert(type(instruction.data) is int)
                 self.current_task.stack.append(self.current_task.ip + 1)
                 self.current_task.ip += instruction.data
             case InstructionKind.ret:
                 self.current_task.ip = self.current_task.stack.pop()
             case InstructionKind.enter_until:
-                assert type(instruction.data) == list
+                assert type(instruction.data) is list
                 self._until_infos.append(UntilInfo(
                     expr=instruction.data[0],
                     id=instruction.data[1],
@@ -1721,10 +1720,10 @@ class VM:
                     logger.debug(f"Setting {client.title}'s deck...")
                     async with DeckBuilder(client) as deck_builder:
                         await deck_builder.set_deck_preset(deck)
-                assert type(instruction.data) == list
+                assert type(instruction.data) is list
                 clients = self._select_players(instruction.data[0])
                 token = instruction.data[1]
-                assert type(token) == str
+                assert type(token) is str
                 coder = DeckEncoderDecoder(token=token)
                 deck = coder.decode()
                 async with TaskGroup() as tg:
@@ -1739,9 +1738,9 @@ class VM:
                         deck = await deck_builder.get_deck_preset()
                         coder = DeckEncoderDecoder(deck=deck)
                         token = coder.encode()
-                        logger.debug(f"{client.title}: --> {token} <--");
+                        logger.debug(f"{client.title}: --> {token} <--")
 
-                assert type(instruction.data) == list
+                assert type(instruction.data) is list
                 clients = self._select_players(instruction.data[0])
                 logger.debug("Reading deck...")
                 async with TaskGroup() as tg:
@@ -1764,7 +1763,7 @@ class VM:
                 
                 self.current_task.ip += 1
             case InstructionKind.log_multi:
-                assert type(instruction.data) == list
+                assert type(instruction.data) is list
                 clients = self._select_players(instruction.data[0])
                 expr = instruction.data[1]
                 for client in clients:
@@ -1780,7 +1779,7 @@ class VM:
                 self.current_task.ip += 1
 
             case InstructionKind.write_stack:
-                assert(instruction.data != None)
+                assert(instruction.data is not None)
                 offset, expr = instruction.data
                 self.current_task.stack[offset] = await self.eval(expr)
                 self.current_task.ip += 1
@@ -1789,7 +1788,7 @@ class VM:
                 self.current_task.stack.pop()
                 self.current_task.ip += 1
             case InstructionKind.set_yaw:
-                assert(type(instruction.data)==list)
+                assert(type(instruction.data) is list)
                 selector = instruction.data[0]
                 yaw = instruction.data[1]
                 
@@ -1832,7 +1831,7 @@ class VM:
                 raise VMError(f"Unimplemented instruction: {instruction}")
         if self.current_task.ip >= len(self.program):
             self.current_task.running = False
-        if not True in [t.running for t in self._scheduler.tasks] or not self.running:
+        if True not in [t.running for t in self._scheduler.tasks] or not self.running:
             self.stop()
         else:
             self._scheduler.switch_task()

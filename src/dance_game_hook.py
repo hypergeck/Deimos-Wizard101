@@ -68,7 +68,7 @@ async def attempt_activate_dance_hook(client: Client, sleep_time: float = 0.1):
     if not client.dance_hook_status:
         try:
             await client.hook_handler.activate_dance_game_moves_hook()
-        except:
+        except Exception:
             logger.debug("failed to activate dance hook")
             logger.debug(traceback.print_exc())
             pass
@@ -81,7 +81,7 @@ async def attempt_deactivate_dance_hook(client: Client, sleep_time: float = 0.1)
     if client.dance_hook_status:
         try:
             await client.hook_handler.deactivate_dance_game_moves_hook()
-        except:
+        except Exception:
             pass
 
         client.dance_hook_status = False

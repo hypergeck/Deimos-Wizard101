@@ -3,7 +3,8 @@ import struct
 
 from enum import IntEnum
 
-import win32pipe, win32file
+import win32pipe
+import win32file
 
 
 discord_base_pipe_path = "\\\\?\\pipe\\discord-ipc-"
@@ -36,7 +37,7 @@ def connect():
 			)
 			win32pipe.SetNamedPipeHandleState(handle, win32pipe.PIPE_READMODE_BYTE, None, None)
 			break
-		except:
+		except Exception:
 			pass
 
 	return handle

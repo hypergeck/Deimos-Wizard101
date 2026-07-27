@@ -1,12 +1,10 @@
-from array import ArrayType
 import numpy as np
-import asyncio
 import math
-from typing import Iterable, List, Tuple, TypeAlias
-from wizwalker import XYZ, Orient, Client
+from typing import TypeAlias
+from wizwalker import XYZ
 # import matplotlib
 # import matplotlib.pyplot as plt
-from .collision import BoxGeomParams, CollisionWorld, CylinderGeomParams, MeshGeomParams, ProxyMesh, ProxyType, SphereGeomParams, TubeGeomParams, get_collision_data, CollisionFlag
+from .collision import CollisionWorld, MeshGeomParams, ProxyType, get_collision_data
 #from teleport_math import calc_squareDistance
 
 
@@ -164,11 +162,8 @@ def multiply_xyz(a: XYZ, b: XYZ) -> float:
     #a dot b = (ax, ay, az) dot (bx, by, bz) = axbx + ayby + az*bz
     return a.x*b.x + a.y*b.y + a.z*b.z
 
-import random
 
-import matplotlib.pyplot as plt
 from mpl_toolkits.mplot3d.art3d import Poly3DCollection
-import numpy as np
 
 SimpleFace: TypeAlias = tuple[int, int, int]
 SimpleVert: TypeAlias = tuple[float, float, float]
@@ -259,7 +254,6 @@ def isInHull(P, hull):
 
 
 from scipy.spatial import ConvexHull
-import matplotlib.pyplot as plt
 
 def cube_collision_check(capsule, cubes: list) -> bool:
     '''checks if a position collides with a cube
@@ -323,7 +317,6 @@ def capsule_in_cube(capsule_center,
         return False
 
 
-from icecream import ic
 def capsule_in_cylinder(capsule, cylinder):
     capsule_location, capsule_radius, capsule_length  = capsule
     cylinder_location, cylinder_radius, cylinder_length = cylinder
@@ -409,7 +402,7 @@ async def testbench():
                 loc = transformCylinder(ob.location, toMultidim(ob.rotation))
                 sphere_list.append((loc, ob.params.radius))
 
-            elif type(ob.params) == MeshGeomParams:
+            elif type(ob.params) is MeshGeomParams:
                 mesh = transformCube(ob.vertices, ob.location, ob.rotation)
                 mesh_list.append(mesh)
             else:

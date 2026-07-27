@@ -1,7 +1,6 @@
 import asyncio
 import math
 from time import perf_counter
-from typing import List
 from wizwalker import XYZ, Orient, Client
 from wizwalker.memory.memory_objects.camera_controller import CameraController
 from src.teleport_math import calculate_yaw, calculate_pitch
@@ -75,7 +74,9 @@ async def glide_to(camera: CameraController, xyz_1: XYZ, xyz_2: XYZ, orientation
         await asyncio.sleep(0)
 
 
-async def rotating_glide_to(camera: CameraController, xyz_1: XYZ, xyz_2: XYZ, time: float, degrees = Orient(0, 0, 0)):
+async def rotating_glide_to(camera: CameraController, xyz_1: XYZ, xyz_2: XYZ, time: float, degrees: Orient = None):
+    if degrees is None:
+        degrees = Orient(0, 0, 0)
     rotation_velocity = Orient(
         math.radians(degrees.pitch) / time,
         math.radians(degrees.roll) / time,

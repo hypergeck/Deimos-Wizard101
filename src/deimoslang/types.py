@@ -1,7 +1,7 @@
 from typing import Any, Optional
 from enum import Enum, auto
 
-from .tokenizer import Token, TokenKind
+from .tokenizer import Token
 
 
 class CommandKind(Enum):
@@ -361,9 +361,9 @@ class ReadVarExpr(Expression):
         return f"ReadVarE {self.loc}"
 
 class Eval(Expression):
-    def __init__(self, eval_kind: EvalKind, args=[]):
+    def __init__(self, eval_kind: EvalKind, args=None):
         self.kind = eval_kind
-        self.args = args
+        self.args = args if args is not None else []
 
     def __repr__(self) -> str:
         return f"Eval({self.kind})"
@@ -424,14 +424,14 @@ class BreakStmt(Stmt):
         pass
 
     def __repr__(self) -> str:
-        return f"BreakS"
+        return "BreakS"
 
 class ReturnStmt(Stmt):
     def __init__(self):
         pass
 
     def __repr__(self) -> str:
-        return f"ReturnS"
+        return "ReturnS"
 
 class MixinStmt(Stmt):
     def __init__(self, name: str):

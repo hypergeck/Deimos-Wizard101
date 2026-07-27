@@ -5,11 +5,11 @@ import ctypes
 from threading import Thread
 
 from PyQt6.QtWidgets import (
-    QWidget, QPushButton, QLabel, QGroupBox, QVBoxLayout, QHBoxLayout,
-    QSizePolicy, QMenu, QFileDialog,
+    QPushButton, QLabel, QGroupBox, QVBoxLayout, QHBoxLayout,
+    QSizePolicy, QMenu,
 )
 from PyQt6.QtCore import Qt, QTimer
-from PyQt6.QtGui import QPixmap, QIcon, QPainter, QTransform
+from PyQt6.QtGui import QPixmap, QIcon, QPainter
 from PyQt6.QtSvg import QSvgRenderer
 
 from src.gui.commands import GUICommand, GUICommandType

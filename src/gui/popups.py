@@ -5,7 +5,7 @@ from PyQt6.QtWidgets import (
     QDialog, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
     QLineEdit, QListWidget, QListWidgetItem, QWidget, QMenu,
 )
-from PyQt6.QtCore import Qt, QSize
+from PyQt6.QtCore import Qt
 
 from src.gui.commands import GUICommand, GUICommandType
 

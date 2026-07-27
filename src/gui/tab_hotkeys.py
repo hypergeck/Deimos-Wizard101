@@ -9,7 +9,7 @@ from PyQt6.QtGui import QPixmap
 
 from src.gui.commands import GUICommand, GUICommandType, GUIKeys
 from src.gui.helpers import (
-    centered_label, repo_icon_btn, resource_path,
+    repo_icon_btn, resource_path,
     toggle_callback, teleport_callback,
 )
 from src.gui.widgets import HotkeyCapture, ToggleNameLabel

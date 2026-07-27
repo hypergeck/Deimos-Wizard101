@@ -1,11 +1,7 @@
 import asyncio
-import traceback
-from asyncio import CancelledError
 
 from loguru import logger
-from pymem.exception import MemoryReadError
-from wizwalker import HookAlreadyActivated, HookNotActive, HookNotReady, Client, Keycode, XYZ
-from wizwalker.memory import HookHandler, SimpleHook
+from wizwalker import Client, Keycode, XYZ
 
 from src.dance_game_hook import attempt_activate_dance_hook, attempt_deactivate_dance_hook
 from src.paths import *

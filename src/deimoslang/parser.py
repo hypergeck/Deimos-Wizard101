@@ -1,5 +1,3 @@
-from enum import Enum, auto
-from typing import Any
 
 from .tokenizer import Token, TokenKind, LineInfo, render_tokens
 from .types import *
@@ -651,7 +649,7 @@ class Parser:
                         self.err(self.tokens[self.i-1], f"Expected string or identifier, got {target_expr}")
                         string_value = ""  # Default value in case of error
                         
-                    assert(type(window_path) == list)
+                    assert(type(window_path) is list)
                     
                     if contains:
                         return SelectorGroup(player_selector, ContainsStringExpression(Eval(EvalKind.windowtext, [window_path]), StringExpression(string_value)))
@@ -805,7 +803,7 @@ class Parser:
         found_closing = False
         while self.i < len(self.tokens) and self.tokens[self.i].kind in valid_toks:
             if self.tokens[self.i].kind not in expected_toks:
-                self.err(self.tokens[self.i], f"Invalid xyz encountered")
+                self.err(self.tokens[self.i], "Invalid xyz encountered")
             match self.tokens[self.i].kind:
                 case TokenKind.paren_open:
                     self.i += 1
@@ -826,7 +824,7 @@ class Parser:
         if not found_closing:
             self.err(start_tok, "Encountered unclosed XYZ")
         if len(vals) != 3:
-            self.err(start_tok, f"Encountered invalid XYZ")
+            self.err(start_tok, "Encountered invalid XYZ")
         return XYZExpression(*vals)
 
     def parse_completion_optional(self) -> bool:

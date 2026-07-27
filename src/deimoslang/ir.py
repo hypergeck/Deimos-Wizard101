@@ -184,7 +184,7 @@ class Compiler:
                 data1[-1] = False
                 non_inverted_com.data = data1
                 self.emit_deimos_call(non_inverted_com)
-                if com.data[-1] == True:
+                if com.data[-1]:
                     self.emit_deimos_call(com)
 
             case CommandKind.set_yaw:
@@ -224,12 +224,12 @@ class Compiler:
                     offset = offsets[sym]
                     instr.data = offset - idx
                 case InstructionKind.jump_if | InstructionKind.jump_ifn:
-                    assert(type(instr.data) == list)
+                    assert(type(instr.data) is list)
                     sym = instr.data[1]
                     offset = offsets[sym]
                     instr.data[1] = offset - idx
                 case InstructionKind.enter_until:
-                    assert(type(instr.data) == list)
+                    assert(type(instr.data) is list)
                     sym = instr.data[2]
                     offset = offsets[sym]
                     instr.data[2] = offset - idx

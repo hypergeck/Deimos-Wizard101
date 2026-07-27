@@ -44,7 +44,7 @@ def tokenize(l: str) -> list[str]:
             advance()
             return s
 
-    def read_until(c: str, illegal_chars = ['#']):
+    def read_until(c: str, illegal_chars = ('#',)):
         assert len(c) == 1
         nonlocal i
         nonlocal l

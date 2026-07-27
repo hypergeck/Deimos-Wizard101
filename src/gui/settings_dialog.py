@@ -10,7 +10,7 @@ from PyQt6.QtWidgets import (
     QColorDialog, QApplication,
 )
 from PyQt6.QtCore import Qt
-from PyQt6.QtGui import QFont, QColor
+from PyQt6.QtGui import QColor
 
 from src.gui.commands import GUICommand, GUICommandType
 from src.settings_manager import DEFAULT_SETTINGS, DEFAULT_THEME, RESTART_REQUIRED_KEYS

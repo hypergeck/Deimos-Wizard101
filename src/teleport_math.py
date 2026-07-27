@@ -1,5 +1,5 @@
 import asyncio
-from wizwalker import XYZ, Orient, Client, Keycode
+from wizwalker import XYZ, Client, Keycode
 from wizwalker.file_readers.wad import Wad
 import math
 import struct
@@ -186,7 +186,7 @@ async def teleport_move_adjust(client: Client, xyz : XYZ, delay : float = 0.7):
         # print("teleport started")
         try:
             await client.teleport(xyz, wait_on_inuse= True, purge_on_after_unuser_fixer = True)
-        except:
+        except Exception:
             pass
         # print("teleport completed")
         await asyncio.sleep(delay)
@@ -272,7 +272,7 @@ async def navmap_tp(client: Client, xyz: XYZ = None, leader_client: Client = Non
         wad = await load_wad(starting_zone)
         nav_file = await wad.get_file("zone.nav")
         vertices, edges = parse_nav_data(nav_file)
-    except:
+    except Exception:
         # Unable to load nav data. Fall back to primitive spiral pattern
         await fallback_spiral_tp(client, target_xyz)
         return

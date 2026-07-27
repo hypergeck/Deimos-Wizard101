@@ -41,7 +41,7 @@ class DeckEncoderDecoder:
             return self.token
 
         for key in ["normal", "tc", "item"]:
-            if not key in self.deck:
+            if key not in self.deck:
                 raise ValueError(f"Deck is missing {key} section.")
 
         deck_final = self._DELIMITER3.join([

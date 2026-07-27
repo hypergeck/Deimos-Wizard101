@@ -15,7 +15,7 @@ from PyQt6.QtCore import (
     QPropertyAnimation, QEasingCurve, QPoint, QParallelAnimationGroup,
     QRectF,
 )
-from PyQt6.QtGui import QPixmap, QIcon, QPainter, QColor, QPen, QBrush, QFont, QFontMetrics
+from PyQt6.QtGui import QPixmap, QPainter, QColor, QPen, QBrush, QFont, QFontMetrics
 from PyQt6.QtSvg import QSvgRenderer
 
 from src.gui.commands import _QT_KEY_TO_KEYCODE, _MODIFIER_KEYS, _format_binding

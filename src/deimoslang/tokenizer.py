@@ -184,7 +184,7 @@ class LineInfo:
         self.last_line = last_line if last_line is not None else line
 
     def __repr__(self) -> str:
-        if self.filename != None:
+        if self.filename is not None:
             return f"{self.filename}:{self.line}:{self.column}-{self.last_column}"
         return f"{self.line}:{self.column}-{self.last_column}"
 
@@ -316,7 +316,7 @@ class Tokenizer:
                             str_lit += l[j]
                             j += 1
                         if j >= len(l):
-                            err(f"Unclosed string encountered", i)
+                            err("Unclosed string encountered", i)
                         str_lit += l[j]
                         j += 1
                         put_simple(TokenKind.string, str_lit, str_lit[1:-1])

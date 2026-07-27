@@ -1,19 +1,16 @@
-import traceback
 from asyncio import CancelledError
-from typing import Dict, List, Tuple, Coroutine
+from typing import List, Tuple, Coroutine
 import asyncio
 from wizwalker import Client, XYZ, Orient, Keycode
-from wizwalker.errors import HookNotActive
 from wizwalker.extensions.wizsprinter.wiz_navigator import toZone
 from wizwalker.memory.memory_objects.camera_controller import CameraController
 
 from src.sprinty_client import SprintyClient
 from src.gui_inputs import is_numeric, param_input
-from src.utils import read_webpage, index_with_str, get_window_from_path, teleport_to_friend_from_list, auto_potions_force_buy, use_potion, is_free, logout_and_in, click_window_by_path, wait_for_visible_by_path, refill_potions, refill_potions_if_needed, wait_for_zone_change
+from src.utils import read_webpage, get_window_from_path, teleport_to_friend_from_list, use_potion, is_free, logout_and_in, click_window_by_path, wait_for_visible_by_path, refill_potions, refill_potions_if_needed, wait_for_zone_change
 from src.camera_utils import glide_to, point_to_xyz, rotating_glide_to, orbit
 from src.tokenizer import tokenize
 # from src.collision_math import plot_cube
-import re
 from loguru import logger
 
 
@@ -132,7 +129,7 @@ async def parse_command(clients: List[Client], command_str: str):
 
         case 'log' | 'debug' | 'print':
             # Logs a specific message or prints the text of a window (by path, if any)
-            if len(split_command) >= 3 and split_command[1].lower() == 'window' and type(split_command[2]) == list:
+            if len(split_command) >= 3 and split_command[1].lower() == 'window' and type(split_command[2]) is list:
                 for client in clients:
                     desired_window = await get_window_from_path(client.root_window, split_command[2])
                     relevant_string = await desired_window.maybe_text()
@@ -295,7 +292,7 @@ async def parse_command(clients: List[Client], command_str: str):
                 case 'waitforwindow' | 'waitforpath':
                     # Waits for a specific window (by path) to be visible
                     await asyncio.gather(*[wait_for_visible_by_path(client, split_command[2]) for client in clients])
-                    if type(split_command[-1]) == str and split_command[-1].lower() == 'completion':
+                    if type(split_command[-1]) is str and split_command[-1].lower() == 'completion':
                         # Waits for a specific window (by path) to not be visible
                         await asyncio.gather(*[wait_for_visible_by_path(client, split_command[2], True) for client in clients])
 

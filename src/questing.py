@@ -8,7 +8,7 @@ from loguru import logger
 import re
 from src.auto_pet import auto_pet
 from src.teleport_math import *
-from wizwalker import XYZ, Keycode, MemoryReadError, Client, Rectangle, HookAlreadyActivated, HookNotActive
+from wizwalker import XYZ, Keycode, MemoryReadError, Client, Rectangle
 from wizwalker.file_readers.wad import Wad
 from wizwalker.memory import DynamicClientObject
 from wizwalker.extensions.scripting import teleport_to_friend_from_list
@@ -31,7 +31,7 @@ class Quester():
         try:
             quest_name = await get_window_from_path(client.root_window, quest_name_path)
             quest = await quest_name.maybe_text()
-        except:
+        except Exception:
             quest = ""
         return quest
 
@@ -39,7 +39,7 @@ class Quester():
         try:
             title_text_path = await get_window_from_path(client.root_window, spiral_door_title_path)
             title = await title_text_path.maybe_text()
-        except:
+        except Exception:
             title = ""
 
         return title
@@ -48,7 +48,7 @@ class Quester():
         try:
             popup_text_path = await get_window_from_path(p.root_window, popup_msgtext_path)
             txtmsg = await popup_text_path.maybe_text()
-        except:
+        except Exception:
             txtmsg = ""
         return txtmsg
 
@@ -56,7 +56,7 @@ class Quester():
         txtmsg = await self.read_popup(p)
 
         msg = txtmsg.lower()
-        if not 'to talk' in msg and not 'to open' in msg and not 'to collect' in msg:
+        if 'to talk' not in msg and 'to open' not in msg and 'to collect' not in msg:
             return True
         else:
             return False
@@ -702,7 +702,7 @@ class Quester():
 
                             if await self.collect_entity(e):  # grabs enity
                                 return
-                except:
+                except Exception:
                     pass
 
     async def collect_entity(self, e: DynamicClientObject) -> bool:
@@ -713,7 +713,7 @@ class Quester():
                 safe_location = await self.client.body.position()
                 try:
                     await navmap_tp(self.client, xyz)  # teleports to the xyz
-                except:
+                except Exception:
                     print(traceback.format_exc())
 
                 await asyncio.sleep(.2)  # waits 2 secs for the UI to load
@@ -913,7 +913,7 @@ class Quester():
                     logger.debug('leader zone changed or interactible reached - syncing all clients')
                     try:
                         await asyncio.gather(*[navmap_tp(client=c, xyz=leader_client_objective_xyz, leader_client=self.current_leader_client) for c in followup_teleport_clients])
-                    except:
+                    except Exception:
                         print(traceback.print_exc())
 
                 # objective changed, let questing loop cycle and assign a new leader in case some got left behind
@@ -1378,7 +1378,7 @@ class Quester():
                         await asyncio.sleep(0.75)
                         if await is_visible_by_path(self.client, spiral_door_teleport_path):
                             # Handles spiral door navigation
-                            if await self.new_world_doors(self.client) == False:
+                            if not await self.new_world_doors(self.client):
                                 await spiral_door_with_quest(self.client)
 
                 quest_objective = await get_quest_name(self.client)
@@ -1420,6 +1420,6 @@ async def read_dialogue_text(p: Client) -> str:
     try:
         dialogue_text = await get_window_from_path(p.root_window, dialog_text_path)
         txtmsg = await dialogue_text.maybe_text()
-    except:
+    except Exception:
         txtmsg = ''
     return txtmsg

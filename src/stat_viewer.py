@@ -1,5 +1,5 @@
 import asyncio
-from typing import Dict, List, Tuple
+from typing import Dict, Tuple
 from wizwalker import Client
 from wizwalker.errors import MemoryInvalidated
 from wizwalker.combat import CombatHandler
@@ -330,7 +330,7 @@ async def total_stats(client: Client, ally_index: int, enemy_index: int, base_da
 		return await total_stats(client, ally_index + 1, enemy_index + 1, base_damage, swapped=swapped, view_target=view_target)
 
 
-def dict_to_str(input_dict: Dict[str, float], seperator_1: str = ': ', seperator_2: str = ', ', take_abs: bool = False, key_blacklist: List[str] = ['WhirlyBurly', 'Gardening', 'CastleMagic', 'Cantrips', 'Fishing']) -> str:
+def dict_to_str(input_dict: Dict[str, float], seperator_1: str = ': ', seperator_2: str = ', ', take_abs: bool = False, key_blacklist: Tuple[str, ...] = ('WhirlyBurly', 'Gardening', 'CastleMagic', 'Cantrips', 'Fishing')) -> str:
     # Converts a str stats dict to a GUI readable list of stats
     output_str = ''
     for key in list(input_dict.keys()):
@@ -348,7 +348,7 @@ def to_gui_str(stats, seperator: str = '\n') -> str:
     # Converts the total stats into GUI readable strings
     str_stats_list = []
     for stat in stats:
-        if type(stat) == Dict[str, float]:
+        if isinstance(stat, dict):
             str_stats_list.append(dict_to_str(stat))
 
         else:

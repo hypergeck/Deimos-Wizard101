@@ -5,7 +5,7 @@ import queue
 import threading
 import wizwalker
 from wizwalker import Keycode, HotkeyListener, ModifierKeys, utils, XYZ, Orient
-from wizwalker.utils import get_all_wizard_handles, get_foreground_window
+from wizwalker.utils import get_all_wizard_handles
 from wizwalker.client_handler import ClientHandler, Client
 from wizwalker.extensions.scripting import teleport_to_friend_from_list
 from wizwalker.memory.memory_objects.camera_controller import DynamicCameraController, ElasticCameraController
@@ -27,11 +27,11 @@ from src.auto_pet import nomnom
 from src.drop_logger import logging_loop
 # from src.combat_new import Fighter
 from src.stat_viewer import total_stats
-from src.world_to_screen import world_to_screen, get_camera_state, project_point
+from src.world_to_screen import get_camera_state, project_point
 from src.teleport_math import navmap_tp, calc_Distance
 from src.questing import Quester
 from src.sigil import Sigil
-from src.utils import index_with_str, is_visible_by_path, is_free, auto_potions, auto_potions_force_buy, to_world, collect_wisps_with_limit, try_task_coro, read_webpage, override_wiz_install_using_handle, get_window_from_path#, assign_pet_level
+from src.utils import is_visible_by_path, is_free, auto_potions, auto_potions_force_buy, to_world, collect_wisps_with_limit, try_task_coro, read_webpage, override_wiz_install_using_handle, get_window_from_path#, assign_pet_level
 from src.paths import advance_dialog_path, decline_quest_path, play_button_path
 import pyperclip
 from src.sprinty_client import SprintyClient
@@ -220,7 +220,7 @@ def get_latest_version() -> str:
 
 	try:
 		update_server = read_webpage(f"{repo_path_raw}/LatestVersion.txt")
-	except:
+	except Exception:
 		time.sleep(0.1)
 
 	if len(update_server) >= 1:
@@ -401,7 +401,7 @@ async def tool_finish():
 			await asyncio.wait_for(p.close(), timeout=10.0)
 		except asyncio.TimeoutError:
 			logger.warning(f"Timed out closing client '{p.title}', skipping.")
-		except:
+		except Exception:
 			pass
 	# await walker.close()
 	await asyncio.sleep(0)
@@ -646,13 +646,13 @@ async def main():
 				p.auto_pet_status ^= True
 
 			if auto_pet_task is not None and not auto_pet_task.cancelled():
-				logger.debug(f'Disabling auto pet.')
+				logger.debug('Disabling auto pet.')
 				gui_send_queue.put(deimosgui.GUICommand(deimosgui.GUICommandType.UpdateWindow, ('Auto PetStatus', 'Disabled')))
 				auto_pet_task.cancel()
 				auto_pet_task = None
 
 			else:
-				logger.debug(f'Enabling auto pet.')
+				logger.debug('Enabling auto pet.')
 				gui_send_queue.put(deimosgui.GUICommand(deimosgui.GUICommandType.UpdateWindow, ('Auto PetStatus', 'Enabled')))
 				auto_pet_task = asyncio.create_task(try_task_coro(auto_pet_loop, walker.clients, True))
 
@@ -664,10 +664,10 @@ async def main():
 			auto_potion_status ^= True
 			
 			if auto_potion_status:
-				logger.debug(f'Enabling auto potion.')
+				logger.debug('Enabling auto potion.')
 				gui_send_queue.put(deimosgui.GUICommand(deimosgui.GUICommandType.UpdateWindow, ('Auto PotionStatus', 'Enabled')))
 			else:
-				logger.debug(f'Disabling auto potion.')
+				logger.debug('Disabling auto potion.')
 				gui_send_queue.put(deimosgui.GUICommand(deimosgui.GUICommandType.UpdateWindow, ('Auto PotionStatus', 'Disabled')))
 
 
@@ -875,7 +875,7 @@ async def main():
 
 						# restart questing
 						if questing_task is not None and not questing_task.cancelled() and not client_in_solo_zone:
-								logger.debug(f'Questing appears to have halted - restarting.')
+								logger.debug('Questing appears to have halted - restarting.')
 								questing_task.cancel()
 								questing_task = None
 								await asyncio.sleep(1.0)
@@ -1520,10 +1520,10 @@ async def main():
 								logger.warning("Bot script was interrupted and cannot be auto-resumed. Please restart it manually.")
 
 						if not walker.clients:
-							gui_send_queue.put(deimosgui.GUICommand(deimosgui.GUICommandType.UpdateWindow, ('Title', f'Client: None')))
-							gui_send_queue.put(deimosgui.GUICommand(deimosgui.GUICommandType.UpdateWindow, ('Zone', f'Zone: ')))
-							gui_send_queue.put(deimosgui.GUICommand(deimosgui.GUICommandType.UpdateWindow, ('xyz', f'Position (XYZ): ')))
-							gui_send_queue.put(deimosgui.GUICommand(deimosgui.GUICommandType.UpdateWindow, ('pry', f'Orientation (PRY): ')))
+							gui_send_queue.put(deimosgui.GUICommand(deimosgui.GUICommandType.UpdateWindow, ('Title', 'Client: None')))
+							gui_send_queue.put(deimosgui.GUICommand(deimosgui.GUICommandType.UpdateWindow, ('Zone', 'Zone: ')))
+							gui_send_queue.put(deimosgui.GUICommand(deimosgui.GUICommandType.UpdateWindow, ('xyz', 'Position (XYZ): ')))
+							gui_send_queue.put(deimosgui.GUICommand(deimosgui.GUICommandType.UpdateWindow, ('pry', 'Orientation (PRY): ')))
 					await asyncio.sleep(0.5)
 			elif not walker.clients:
 				await asyncio.sleep(0.1)
@@ -1761,11 +1761,11 @@ async def main():
 											return [(line, window)] + [entry for sub in child_results for entry in sub]
 										ui_tree_windows = await collect_node(foreground.root_window)
 										ui_tree = '\n'.join(line for line, _ in ui_tree_windows) + '\n'
-										async def _safe_text(line, window):
+										async def _safe_text(line, window, texts=ui_tree_texts):
 											try:
 												text = await window.maybe_text()
 												if text:
-													ui_tree_texts[line] = text
+													texts[line] = text
 											except Exception:
 												pass
 										await asyncio.gather(*(_safe_text(l, w) for l, w in ui_tree_windows))
@@ -2077,10 +2077,10 @@ async def main():
 							if not walker.clients:
 								logger.info("This GUI option requires hooks to be active, skipping.")
 								continue
-							async def _flythrough():
+							async def _flythrough(client=foreground_client, flythrough_data=com.data):
 								try:
-									await execute_flythrough(foreground_client, com.data)
-									await foreground_client.camera_elastic()
+									await execute_flythrough(client, flythrough_data)
+									await client.camera_elastic()
 								finally:
 									gui_send_queue.put(deimosgui.GUICommand(deimosgui.GUICommandType.UpdateWindow, ('FlythroughStatus', 'Disabled')))
 							if foreground_client:
@@ -2135,7 +2135,7 @@ async def main():
 								continue
 							command_data: str = com.data
 							expert_mode = command_data.startswith("###deimos_expertmode")
-							async def run_bot():
+							async def run_bot(command_data=command_data, expert_mode=expert_mode):
 								logger.debug('Started Bot')
 								if expert_mode:
 									while True:
@@ -2619,7 +2619,7 @@ async def main():
 				user_id = resp["data"]["user"]["id"]
 				if user_id in banlist:
 					break
-			except:
+			except Exception:
 				pass
 
 			time.sleep(5 * 60)
@@ -2684,7 +2684,7 @@ async def main():
 			rkey = winreg.OpenKeyEx(winreg.HKEY_CURRENT_USER, r"SOFTWARE\Slackaduts\Deimos", access=winreg.KEY_READ)
 			a = winreg.QueryValueEx(rkey, "badboy")[0]
 			known_ban = a != 0
-		except:
+		except Exception:
 			pass
 
 		if not known_ban:
@@ -2696,7 +2696,7 @@ async def main():
 		try:
 			rkey = winreg.CreateKeyEx(winreg.HKEY_CURRENT_USER, r"SOFTWARE\Slackaduts\Deimos", access=winreg.KEY_ALL_ACCESS)
 			winreg.SetValueEx(rkey, "badboy", 0, winreg.REG_DWORD, 1)
-		except:
+		except Exception:
 			pass
 		cMessageBox(None, "Deimos has encountered a fatal error (Code 0C24). Please contact slackaduts on discord for more info.", "Deimos error", 0x10 | 0x1000)
 		sys.exit(0)

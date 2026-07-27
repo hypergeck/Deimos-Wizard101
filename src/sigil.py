@@ -229,7 +229,7 @@ class Sigil():
 				await asyncio.gather(*[p.teleport(after_xyz) for p in self.clients])
 				await asyncio.sleep(0.1)
 
-				async def exit_sigil(client: Client):
+				async def exit_sigil(client: Client, start_xyz=start_xyz, second_xyz=second_xyz, after_xyz=after_xyz):
 					while True:
 						await client.goto(second_xyz.x, second_xyz.y)
 						await asyncio.sleep(0.1)

@@ -1,4 +1,4 @@
-from wizwalker import Client, MemoryReadError, XYZ
+from wizwalker import Client, MemoryReadError
 from wizwalker.memory import DynamicClientObject
 from wizwalker.constants import Primitive
 from typing import *

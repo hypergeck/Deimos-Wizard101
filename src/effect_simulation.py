@@ -1,12 +1,11 @@
 from wizwalker.memory.memory_objects.enums import SpellEffects, MagicSchool, HangingDisposition
-from typing import Dict, Any, List, Tuple, Union, Set
+from typing import List, Tuple, Union, Set
 
 from src.combat_cache import *
 from src.combat_math import curve_stat
 
 from enum import Enum
 import random
-from math import trunc
 
 Number = Union[int, float]
 

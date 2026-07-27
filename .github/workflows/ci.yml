@@ -8,6 +8,18 @@ on:
       - dev-main
 
 jobs:
+  lint:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Run ruff
+      uses: astral-sh/ruff-action@v3
+      with:
+        args: check Deimos.py src
+
   build:
     runs-on: windows-latest
 

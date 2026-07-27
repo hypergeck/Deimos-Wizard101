@@ -1,5 +1,4 @@
 from typing import Optional
-from enum import Enum, auto
 from copy import deepcopy
 
 from .tokenizer import Tokenizer, Token
@@ -72,7 +71,7 @@ class Scope:
 
     def kill_var(self, sym: Symbol):
         if not self.is_block_local_var(sym):
-            raise SemError(f"Attempted to kill a variable that isn't local to the current block")
+            raise SemError("Attempted to kill a variable that isn't local to the current block")
         if sym not in self._active_vars:
             raise SemError(f"Attempted to kill an inactive variable: {sym}")
         self._cleaned_vars.add(sym)
@@ -161,7 +160,7 @@ class Analyzer:
                             else:
                                 assert isinstance(sym.defnode, BlockDefStmt)
                                 if len(sym.defnode.mixins) > 0:
-                                    raise SemError(f"Recursive mixins aren't allowed")
+                                    raise SemError("Recursive mixins aren't allowed")
                                 if sym is None:
                                     raise SemError(f"Unable to find symbol in scope: {stmt.name.ident}")
                                 stmt.name = SymExpression(sym)
@@ -170,7 +169,7 @@ class Analyzer:
                     elif isinstance(stmt.name, SymExpression):
                         assert isinstance(stmt.name.sym.defnode, BlockDefStmt)
                         if len(stmt.name.sym.defnode.mixins) > 0:
-                            raise SemError(f"Recursive mixins aren't allowed")
+                            raise SemError("Recursive mixins aren't allowed")
                     else:
                         raise SemError(f"Invalid call target: {stmt.name}")
                 case WhileStmt():
@@ -215,7 +214,7 @@ class Analyzer:
                 return stmt
             case BlockDefStmt():
                 if not isinstance(stmt.name, IdentExpression):
-                    raise SemError(f"Only IdentExpression is allowed during block declaration")
+                    raise SemError("Only IdentExpression is allowed during block declaration")
                 sym = self.gen_block_sym(stmt.name.ident)
                 stmt.body.stmts.append(ReturnStmt())
                 self.open_block()
@@ -335,14 +334,14 @@ class Analyzer:
                 return res
             case ReturnStmt():
                 if self._block_nesting_level <= 0:
-                    raise SemError(f"Return used outside of block scope")
+                    raise SemError("Return used outside of block scope")
                 return StmtList([
                     self.gen_cleanup_all_vars(),
                     stmt
                 ])
             case BreakStmt():
                 if self._loop_nesting_level <= 0:
-                    raise SemError(f"Break used outside of loop scope")
+                    raise SemError("Break used outside of loop scope")
                 return stmt
             case DefVarStmt() | WriteVarStmt() | KillVarStmt():
                 return stmt
